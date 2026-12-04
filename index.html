@@ -667,6 +667,37 @@
   </section>
 
   <!-- =====================================================================
+       2B. CHARACTER SHEETS CAROUSEL (SIMILAR TO TOONHUB)
+       ===================================================================== -->
+  <section class="toonhub-hero" id="toonhubCharacters" style="background-color: #6BBF7A;">
+    <div class="toonhub-grain" aria-hidden="true"></div>
+    <div class="toonhub-ghost" aria-hidden="true">CHARACTERS</div>
+    <div class="toonhub-brand">CHARACTER SHEETS // 3D &amp; CONCEPT</div>
+
+    <div class="toonhub-carousel" id="charCarousel"></div>
+
+    <div class="toonhub-bottom-left">
+      <p class="toonhub-subtitle">CHARACTER TURNAROUNDS</p>
+      <p class="toonhub-copy">
+        Original 3D character designs, turnaround sheets, and stylized lookdev crafted for games and animation.
+      </p>
+      <div class="toonhub-arrows">
+        <button type="button" class="toonhub-arrow-btn" id="chPrev" aria-label="Previous character">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+        <button type="button" class="toonhub-arrow-btn" id="chNext" aria-label="Next character">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <a href="#about" class="toonhub-discover">
+      <span>ABOUT ME</span>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </section>
+
+  <!-- =====================================================================
        3. DRAKO ABOUT, SERVICES & STICKY PROJECTS
        ===================================================================== -->
   <div class="drako-wrap">
@@ -839,6 +870,76 @@
     document.getElementById('thNext').addEventListener('click', () => thNavigate('next'));
     window.addEventListener('resize', renderToonhub, { passive: true });
     renderToonhub();
+
+    /* =====================================================================
+       2B. CHARACTER SHEETS CAROUSEL
+       ===================================================================== */
+    const CH_IMAGES = [
+      { src: './Bomb Technician Character Turnaround Sheet (1).png', bg: '#6BBF7A' },
+      { src: './granny (1).png', bg: '#F4845F' },
+      { src: './Granny and Bomb Man Character Sheet (1).png', bg: '#6EB5FF' },
+    ];
+
+    const chHero = document.getElementById('toonhubCharacters');
+    const chCarousel = document.getElementById('charCarousel');
+    let chActive = 0;
+    let chLock = false;
+
+    const chEls = CH_IMAGES.map((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'toonhub-item';
+      const img = document.createElement('img');
+      img.src = item.src;
+      img.alt = `Character sheet ${idx + 1}`;
+      img.draggable = false;
+      div.appendChild(img);
+      chCarousel.appendChild(div);
+      return div;
+    });
+
+    function renderChars() {
+      const isMobile = window.innerWidth < 640;
+      chHero.style.backgroundColor = CH_IMAGES[chActive].bg;
+      const center = chActive;
+      const left = (chActive + 2) % 3;
+      const right = (chActive + 1) % 3;
+
+      chEls.forEach((el, i) => {
+        el.style.aspectRatio = 'auto';
+        if (i === center) {
+          el.style.width = isMobile ? '86vw' : 'min(58vw, 680px)';
+          el.style.height = isMobile ? '50%' : '68%';
+          el.style.transform = 'translateX(-50%) scale(1)';
+          el.style.filter = 'blur(0px)';
+          el.style.opacity = '1';
+          el.style.zIndex = '20';
+          el.style.left = '50%';
+          el.style.bottom = isMobile ? '24%' : '14%';
+        } else if (i === left || i === right) {
+          el.style.width = isMobile ? '34vw' : 'min(22vw, 260px)';
+          el.style.height = isMobile ? '22%' : '32%';
+          el.style.transform = 'translateX(-50%) scale(1)';
+          el.style.filter = 'blur(2px)';
+          el.style.opacity = '0.8';
+          el.style.zIndex = '10';
+          el.style.left = i === left ? (isMobile ? '14%' : '16%') : (isMobile ? '86%' : '84%');
+          el.style.bottom = isMobile ? '34%' : '26%';
+        }
+      });
+    }
+
+    function chNavigate(dir) {
+      if (chLock) return;
+      chLock = true;
+      chActive = dir === 'next' ? (chActive + 1) % 3 : (chActive + 2) % 3;
+      renderChars();
+      setTimeout(() => { chLock = false; }, 650);
+    }
+
+    document.getElementById('chPrev').addEventListener('click', () => chNavigate('prev'));
+    document.getElementById('chNext').addEventListener('click', () => chNavigate('next'));
+    window.addEventListener('resize', renderChars, { passive: true });
+    renderChars();
 
     /* =====================================================================
        2. MYTH ATLAS 3D SPECIMEN & EMBED VIEWER
