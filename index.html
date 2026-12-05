@@ -1307,8 +1307,8 @@
       const animBtns = Array.from(document.querySelectorAll('[data-anim]'));
       if (!canvas) return;
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1496,13 +1496,32 @@
       resize();
 
       const clock = new THREE.Clock();
+      let isVisible = true;
+      let rafId = null;
+
       function animate() {
-        requestAnimationFrame(animate);
-        const dt = clock.getDelta();
+        if (!isVisible) {
+          rafId = null;
+          return;
+        }
+        rafId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
         if (mixer) mixer.update(dt);
         controls.update();
         renderer.render(scene, camera);
       }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries[0].isIntersecting;
+          if (isVisible && rafId === null) {
+            clock.getDelta();
+            animate();
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(canvas.parentElement);
       animate();
     })();
   </script>
