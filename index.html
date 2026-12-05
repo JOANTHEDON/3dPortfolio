@@ -598,6 +598,132 @@
       border-radius: 28px;
       display: block;
     }
+
+    /* =====================================================================
+       3D CHARACTER ANIMATION SHOWCASE
+       ===================================================================== */
+    .char3d-section {
+      position: relative;
+      width: 100%;
+      min-height: 92vh;
+      background: radial-gradient(circle at 50% 35%, #2a211b 0%, #14100e 70%, #0b0908 100%);
+      color: #f6efe6;
+      padding: 64px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      overflow: hidden;
+    }
+
+    .char3d-header {
+      text-align: center;
+      max-width: 720px;
+      z-index: 2;
+    }
+
+    .char3d-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #f4845f;
+      margin: 0 0 8px;
+    }
+
+    .char3d-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+
+    .char3d-subtitle {
+      font-size: 15px;
+      color: rgba(246, 239, 230, 0.72);
+      margin: 0;
+    }
+
+    .char3d-stage {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      height: clamp(420px, 62vh, 640px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(circle at 50% 45%, rgba(244, 132, 95, 0.12) 0%, rgba(15, 12, 10, 0.92) 72%);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    #char3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #char3d-canvas:active {
+      cursor: grabbing;
+    }
+
+    .char3d-status {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 12, 10, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #f6efe6;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .char3d-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .char3d-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f6efe6;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .char3d-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .char3d-btn.is-active {
+      background: #f4845f;
+      border-color: #f4845f;
+      color: #14100e;
+      box-shadow: 0 10px 26px rgba(244, 132, 95, 0.35);
+    }
+
+    .char3d-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
   </style>
 </head>
 <body>
@@ -631,6 +757,29 @@
       <span>DISCOVER IT</span>
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </a>
+  </section>
+
+  <!-- =====================================================================
+       1B. INTERACTIVE 3D CHARACTER & ANIMATION SHOWCASE
+       ===================================================================== -->
+  <section class="char3d-section" id="character-3d">
+    <div class="char3d-header">
+      <p class="char3d-eyebrow">INTERACTIVE 3D CHARACTER</p>
+      <h2 class="char3d-title">Character Animation Reel</h2>
+      <p class="char3d-subtitle">Drag to orbit, scroll to zoom, and trigger animations with the buttons below.</p>
+    </div>
+
+    <div class="char3d-stage">
+      <canvas id="char3d-canvas"></canvas>
+      <div class="char3d-status" id="char3dStatus">Loading 3D model...</div>
+    </div>
+
+    <div class="char3d-controls" id="char3dControls">
+      <button type="button" class="char3d-btn is-active" data-anim="idle" disabled>Idle</button>
+      <button type="button" class="char3d-btn" data-anim="uppercut" disabled>Back Flip To Uppercut</button>
+      <button type="button" class="char3d-btn" data-anim="dance" disabled>House Dancing</button>
+      <button type="button" class="char3d-btn" id="char3dReset">Reset View</button>
+    </div>
   </section>
 
   <!-- =====================================================================
@@ -792,6 +941,8 @@
     import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     /* =====================================================================
        1. TOONHUB CAROUSEL
@@ -1145,6 +1296,215 @@
         card.style.transform = `scale(${(1 - (1 - target) * p).toFixed(4)})`;
       });
     }, { passive: true });
+
+    /* =====================================================================
+       5. INTERACTIVE 3D CHARACTER (FBX IDLE + ANIMATION BUTTONS)
+       ===================================================================== */
+    (() => {
+      const canvas = document.getElementById('char3d-canvas');
+      const statusEl = document.getElementById('char3dStatus');
+      const resetBtn = document.getElementById('char3dReset');
+      const animBtns = Array.from(document.querySelectorAll('[data-anim]'));
+      if (!canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 2000);
+      const defaultCamPos = new THREE.Vector3(0, 1.4, 3.6);
+      const defaultTarget = new THREE.Vector3(0, 0.9, 0);
+      camera.position.copy(defaultCamPos);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.target.copy(defaultTarget);
+      controls.minDistance = 1.4;
+      controls.maxDistance = 8;
+      controls.maxPolarAngle = Math.PI * 0.52;
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+      const hemiLight = new THREE.HemisphereLight(0xfff4e8, 0x2a1f1a, 1.1);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.2);
+      keyLight.position.set(3, 6, 4);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xf4845f, 1.2);
+      rimLight.position.set(-4, 3, -3);
+      scene.add(rimLight);
+
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(3.2, 48),
+        new THREE.ShadowMaterial({ opacity: 0.38 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      let mixer = null;
+      let activeAction = null;
+      const actions = {};
+
+      function playAnimation(key) {
+        const nextAction = actions[key];
+        if (!nextAction || nextAction === activeAction) return;
+
+        nextAction.reset();
+        nextAction.enabled = true;
+        nextAction.setEffectiveTimeScale(1);
+        nextAction.setEffectiveWeight(1);
+        nextAction.play();
+
+        if (activeAction) {
+          activeAction.crossFadeTo(nextAction, 0.3, false);
+        }
+        activeAction = nextAction;
+
+        animBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.anim === key);
+        });
+      }
+
+      animBtns.forEach((btn) => {
+        btn.addEventListener('click', () => playAnimation(btn.dataset.anim));
+      });
+
+      resetBtn.addEventListener('click', () => {
+        camera.position.copy(defaultCamPos);
+        controls.target.copy(defaultTarget);
+        controls.update();
+      });
+
+      const texLoader = new THREE.TextureLoader();
+      const baseColorTex = texLoader.load('./3dModel/texture_pbr_20250901.001.png');
+      baseColorTex.colorSpace = THREE.SRGBColorSpace;
+      const normalTex = texLoader.load('./3dModel/texture_pbr_20250901_normal.001.png');
+      const roughMetalTex = texLoader.load('./3dModel/texture_pbr_20250901_metallic-texture_pbr_20250901_roughness.001.png');
+
+      const charMaterial = new THREE.MeshStandardMaterial({
+        map: baseColorTex,
+        normalMap: normalTex,
+        roughnessMap: roughMetalTex,
+        metalnessMap: roughMetalTex,
+        roughness: 1,
+        metalness: 1,
+        side: THREE.DoubleSide,
+      });
+
+      const loader = new FBXLoader();
+      loader.load(
+        './3dModel/Back%20Flip%20To%20Uppercut.fbx',
+        (model) => {
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 1.8 / maxDim;
+          model.scale.setScalar(scale);
+
+          const scaledBox = new THREE.Box3().setFromObject(model);
+          const center = new THREE.Vector3();
+          scaledBox.getCenter(center);
+          model.position.x -= center.x;
+          model.position.z -= center.z;
+          model.position.y -= scaledBox.min.y;
+
+          model.traverse((child) => {
+            if (child.isMesh) {
+              child.castShadow = true;
+              child.receiveShadow = true;
+              child.material = charMaterial;
+            }
+          });
+
+          scene.add(model);
+          mixer = new THREE.AnimationMixer(model);
+
+          if (model.animations && model.animations.length > 0) {
+            actions.uppercut = mixer.clipAction(model.animations[0]);
+            actions.uppercut.setLoop(THREE.LoopOnce);
+            actions.uppercut.clampWhenFinished = true;
+            const uppercutBtn = animBtns.find((b) => b.dataset.anim === 'uppercut');
+            if (uppercutBtn) uppercutBtn.disabled = false;
+          }
+
+          mixer.addEventListener('finished', (e) => {
+            if (e.action === actions.uppercut && activeAction === actions.uppercut && actions.idle) {
+              playAnimation('idle');
+            }
+          });
+
+          statusEl.textContent = 'Model loaded — loading animations...';
+
+          const animFiles = [
+            { key: 'idle', url: './3dModel/Idle.fbx', playByDefault: true },
+            { key: 'dance', url: './3dModel/House%20Dancing.fbx', playByDefault: false },
+          ];
+
+          let loadedCount = 0;
+          animFiles.forEach(({ key, url, playByDefault }) => {
+            loader.load(
+              url,
+              (animObj) => {
+                if (animObj.animations && animObj.animations.length > 0) {
+                  actions[key] = mixer.clipAction(animObj.animations[0]);
+                  const btn = animBtns.find((b) => b.dataset.anim === key);
+                  if (btn) btn.disabled = false;
+                  if (playByDefault && !activeAction) {
+                    playAnimation(key);
+                  }
+                }
+                loadedCount += 1;
+                if (loadedCount === animFiles.length) {
+                  statusEl.textContent = 'Ready — click a button to animate';
+                }
+              },
+              undefined,
+              () => {
+                loadedCount += 1;
+                if (loadedCount === animFiles.length) {
+                  statusEl.textContent = 'Ready (some animations failed to load)';
+                }
+              }
+            );
+          });
+        },
+        undefined,
+        () => {
+          statusEl.textContent = 'Failed to load 3dModel/Back Flip To Uppercut.fbx';
+        }
+      );
+
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        camera.aspect = rect.width / rect.height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(rect.width, rect.height, false);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        if (mixer) mixer.update(dt);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
   </script>
 </body>
 </html>
